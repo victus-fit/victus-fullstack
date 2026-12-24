@@ -1,17 +1,14 @@
-FROM node:20.19.0-bookworm-slim
-
+FROM node:24-bookworm-slim AS build
 WORKDIR /app
-
-ENV NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ \
-    NPM_CONFIG_AUDIT=false \
-    NPM_CONFIG_FUND=false \
-    NPM_CONFIG_UPDATE_NOTIFIER=false
-
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
-
+RUN npm ci --no-fund
 COPY . .
+RUN npm run build
 
+FROM nginx:1.28.3-alpine
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+USER 101:101
 EXPOSE 5173
-
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+ENTRYPOINT ["nginx"]
+CMD ["-g", "daemon off;"]

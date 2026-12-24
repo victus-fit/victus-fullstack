@@ -30,6 +30,16 @@ jobs:
       - name: Check out release
         uses: actions/checkout@v6
 
+      - uses: actions/setup-node@v4
+        if: matrix.context == 'frontend'
+        with:
+          node-version: '24'
+
+      - name: Validate frontend dependencies and build
+        if: matrix.context == 'frontend'
+        working-directory: frontend
+        run: npm ci && npm audit --audit-level=high && npm run build
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
